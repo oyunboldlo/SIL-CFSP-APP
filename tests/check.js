@@ -1,4 +1,5 @@
-/* Ажиллуулах: ./build.sh && node tests/check.js  (playwright шаардлагатай) */
+/* Ажиллуулах: ./build.sh && node tests/check.js  (playwright шаардлагатай)
+   Хурдан: node tests/check.js phone & node tests/check.js desktop & wait */
 const {chromium,devices}=require("playwright"),http=require("http"),fs=require("fs"),path=require("path");
 const ROOT=path.join(__dirname,".."),SHOT=process.env.SHOT;let fails=0,n=0;
 const ok=(c,m)=>{n++;if(!c){fails++;console.log("✗",m);}else console.log("✓",m);};
@@ -7,7 +8,7 @@ const srv=http.createServer((q,r)=>{let p=path.join(ROOT,decodeURIComponent(q.ur
 (async()=>{
   await new Promise(r=>srv.listen(0,r));const URL0=`http://localhost:${srv.address().port}/`;
   const br=await chromium.launch();
-  for(const [name,opt] of [["phone",devices["iPhone 13"]],["desktop",{viewport:{width:1280,height:900}}]]){
+  for(const [name,opt] of [["phone",devices["iPhone 13"]],["desktop",{viewport:{width:1280,height:900}}]].filter(x=>!process.argv[2]||x[0]===process.argv[2])){
     const {defaultBrowserType,...o}=opt,cx=await br.newContext(o),pg=await cx.newPage(),err=[],ext=[];
     pg.on("pageerror",e=>err.push(e.message));pg.on("console",m=>m.type()==="error"&&err.push(m.text()));pg.on("dialog",d=>d.accept());
     pg.on("request",r=>{if(!r.url().startsWith(URL0)&&!r.url().startsWith("data:"))ext.push(r.url());});
